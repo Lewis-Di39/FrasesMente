@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraseMente – Frases por Nivel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f14;
+  --surface: #1a1a24;
+  --surface2: #22222e;
+  --border: #2e2e3e;
+  --text: #eeeaf4;
+  --muted: #7a7890;
+  --a1: #4ade80;   --a1d: #16532d;
+  --a2: #60a5fa;   --a2d: #1e3a5f;
+  --b1: #f59e0b;   --b1d: #5c3a0a;
+  --b2: #f472b6;   --b2d: #5c1a3a;
+  --correct: #4ade80;
+  --wrong: #f87171;
+  --gold: #fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body {
+  background: var(--bg);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* -- HEADER -- */
+header {
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(15,15,20,0.95);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.logo em { font-style: italic; color: var(--b1); }
+.score-row {
+  display: flex;
+  gap: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+.sc { display: flex; flex-direction: column; align-items: center; }
+.sc-num { font-size: 1rem; color: var(--gold); font-weight: 500; }
+.sc-lbl { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+/* -- LEVEL SELECTOR -- */
+.level-bar {
+  display: flex;
+  gap: 8px;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.level-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 30px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.level-btn:hover { color: var(--text); border-color: var(--muted); }
+.level-btn.active-a1 { background: var(--a1d); border-color: var(--a1); color: var(--a1); }
+.level-btn.active-a2 { background: var(--a2d); border-color: var(--a2); color: var(--a2); }
+.level-btn.active-b1 { background: var(--b1d); border-color: var(--b1); color: var(--b1); }
+.level-btn.active-b2 { background: var(--b2d); border-color: var(--b2); color: var(--b2); }
+.level-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* -- MODE TABS -- */
+.mode-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 32px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.mode-tab {
+  padding: 13px 18px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mode-tab:hover { color: var(--text); }
+.mode-tab.active { color: var(--text); border-bottom-color: var(--b1); }
+
+/* -- MAIN -- */
+main {
+  max-width: 720px;
+  margin: 36px auto;
+  padding: 0 20px 80px;
+}
+
+/* -- PROGRESS -- */
+.prog-wrap { margin-bottom: 24px; }
+.prog-info { display: flex; justify-content: space-between; font-size: 0.75rem;
+  color: var(--muted); margin-bottom: 7px; font-family: 'JetBrains Mono', monospace; }
+.prog-bar { height: 3px; background: var(--border); border-radius: 2px; }
+.prog-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; background: var(--b1); }
+
+/* -- CARD -- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--muted);
+  font-weight: 400;
+}
+.level-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tag-a1 { background: var(--a1d); color: var(--a1); }
+.tag-a2 { background: var(--a2d); color: var(--a2); }
+.tag-b1 { background: var(--b1d); color: var(--b1); }
+.tag-b2 { background: var(--b2d); color: var(--b2); }
+.card-body { padding: 28px 24px; }
+
+/* -- SENTENCE DISPLAY -- */
+.phrase-main {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.phrase-translation {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 22px;
+}
+.phrase-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.phrase-hint strong { color: var(--text); font-style: normal; }
+
+/* -- INPUT BLANK -- */
+.blank-input {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--b1);
+  color: var(--b1);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  outline: none;
+  padding: 2px 6px;
+  width: 200px;
+  text-align: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+.blank-input:focus { border-color: var(--text); color: var(--text); }
+.blank-input.correct { border-color: var(--correct); color: var(--correct); }
+.blank-input.wrong { border-color: var(--wrong); color: var(--wrong); animation: shake 0.3s; }
+
+/* -- OPTIONS -- */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.opt-btn {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--b1); background: rgba(245,158,11,0.08); }
+.opt-btn.correct { border-color: var(--correct); background: rgba(74,222,128,0.1); color: var(--correct); }
+.opt-btn.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.1); color: var(--wrong); }
+.opt-letter {
+  width: 22px; height: 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.68rem; font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* -- WORD ORDER -- */
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  min-height: 44px;
+}
+.word-chip {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text);
+  user-select: none;
+}
+.word-chip:hover { border-color: var(--b1); color: var(--b1); }
+.word-chip.selected { background: rgba(245,158,11,0.15); border-color: var(--b1); color: var(--b1); opacity: 0.4; pointer-events: none; }
+.word-chip.used { opacity: 0.3; pointer-events: none; }
+.answer-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  min-height: 44px;
+  padding: 10px;
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.02);
+}
+.answer-slot {
+  background: var(--b1d);
+  border: 1.5px solid var(--b1);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--b1);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.answer-slot:hover { opacity: 0.7; }
+.slots-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+
+/* -- TRANSLATION MODE -- */
+.translation-prompt {
+  background: var(--surface2);
+  border-left: 3px solid var(--b1);
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  font-size: 1.05rem;
+  color: var(--text);
+  margin-bottom: 20px;
+  font-style: italic;
+}
+.translation-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+  resize: none;
+}
+.translation-input:focus { border-color: var(--b1); }
+.translation-input.correct { border-color: var(--correct); }
+.translation-input.wrong { border-color: var(--wrong); }
+
+/* -- FEEDBACK -- */
+.feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin-top: 14px;
+  align-items: flex-start;
+  gap: 10px;
+}
+.feedback.show { display: flex; }
+.feedback.correct { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--correct); }
+.feedback.wrong { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--wrong); }
+.fb-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.fb-text { line-height: 1.5; }
+.fb-text .correct-ans { display: block; margin-top: 4px; font-weight: 600; color: var(--correct); }
+
+/* -- BUTTONS -- */
+.btn-row { display: flex; gap: 10px; margin-top: 20px; }
+.btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 10px 22px;
+  border-radius: 6px;
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.2px;
+}
+.btn-primary { background: var(--b1); border-color: var(--b1); color: #000; }
+.btn-primary:hover { opacity: 0.85; }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+/* -- RESULT -- */
+.result { display: none; text-align: center; padding: 48px 24px; animation: fadeUp 0.4s ease; }
+.result.show { display: block; }
+.result-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+.result-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 8px; }
+.result-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+.result-stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+.stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 16px 24px; text-align: center; }
+.stat-n { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); }
+.stat-l { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* -- PANELS -- */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* -- FLASHCARD -- */
+.fc-wrap { perspective: 1200px; margin-bottom: 20px; }
+.fc {
+  width: 100%; height: 420px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+  position: relative;
+}
+.fc.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+}
+.fc-front { background: var(--surface); }
+.fc-back  { background: var(--surface2); transform: rotateY(180deg); }
+
+/* image / emoji area */
+.fc-image-area {
+  width: 100%; height: 190px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; position: relative; overflow: hidden;
+}
+.fc-image-area::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, rgba(26,26,36,0.55));
+  pointer-events: none;
+}
+.fc-emoji {
+  font-size: 6rem;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,0.25));
+  user-select: none;
+  z-index: 1;
+}
+.fc-img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+
+/* front body */
+.fc-front-body {
+  padding: 18px 22px;
+  display: flex; flex-direction: column;
+  flex: 1; justify-content: space-between;
+}
+.fc-label {
+  font-size: 0.62rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.fc-phrase {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.42rem; font-weight: 400;
+  line-height: 1.5; color: var(--text);
+}
+.fc-front-footer {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-top: 12px;
+}
+.fc-badges { display: flex; gap: 6px; }
+.fc-lvl-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; font-weight: 500;
+  padding: 2px 9px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.fc-cat-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; padding: 2px 9px; border-radius: 20px;
+  background: var(--surface2); color: var(--muted);
+  border: 1px solid var(--border);
+}
+.fc-tap-hint { font-size: 0.68rem; color: var(--border); font-style: italic; }
+
+/* back */
+.fc-back-inner {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px 26px; gap: 14px; text-align: center;
+}
+.fc-back-micro {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--muted);
+}
+.fc-translation {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem; font-style: italic;
+  color: var(--b1); line-height: 1.5; text-align: center;
+}
+.fc-hint-pill {
+  font-size: 0.82rem; color: var(--muted);
+  font-style: italic; line-height: 1.55;
+  border-top: 1px solid var(--border);
+  padding-top: 12px; width: 100%;
+}
+.fc-back-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; padding: 3px 12px; border-radius: 20px;
+  background: rgba(245,158,11,0.12); color: var(--b1);
+  border: 1px solid rgba(245,158,11,0.25);
+  letter-spacing: 0.5px;
+}
+
+.fc-controls { display: flex; gap: 10px; justify-content: center; }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:600px){
+  header { padding: 0 16px; }
+  .level-bar, .mode-tabs { padding: 10px 12px; }
+  main { padding: 16px 12px 80px; margin-top: 20px; }
+  .fc-phrase { font-size: 1.2rem; }
+  .phrase-main { font-size: 1.2rem; }
+  .options-grid { grid-template-columns: 1fr; }
+  .blank-input { width: 150px; font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Frase<em>Mente</em></div>
+  <div class="score-row">
+    <div class="sc"><span class="sc-num" id="sc-correct">0</span><span class="sc-lbl">Correctas</span></div>
+    <div class="sc"><span class="sc-num" id="sc-total">0</span><span class="sc-lbl">Intentos</span></div>
+    <div class="sc"><span class="sc-num" id="sc-pct">—</span><span class="sc-lbl">Acierto</span></div>
+  </div>
+</header>
+
+<div class="level-bar">
+  <button class="level-btn active-a1" id="lvl-all" onclick="setLevel('all',this)">
+    <span class="level-dot" style="background:var(--text)"></span> Todos los niveles
+  </button>
+  <button class="level-btn" id="lvl-a1" onclick="setLevel('a1',this)">
+    <span class="level-dot" style="background:var(--a1)"></span> A1 — Principiante
+  </button>
+  <button class="level-btn" id="lvl-a2" onclick="setLevel('a2',this)">
+    <span class="level-dot" style="background:var(--a2)"></span> A2 — Básico
+  </button>
+  <button class="level-btn" id="lvl-b1" onclick="setLevel('b1',this)">
+    <span class="level-dot" style="background:var(--b1)"></span> B1 — Intermedio
+  </button>
+  <button class="level-btn" id="lvl-b2" onclick="setLevel('b2',this)">
+    <span class="level-dot" style="background:var(--b2)"></span> B2 — Intermedio alto
+  </button>
+</div>
+
+<nav class="mode-tabs">
+  <button class="mode-tab active" id="tab-fc" onclick="switchMode('fc')">🃏 Flashcards</button>
+  <button class="mode-tab" id="tab-fill" onclick="switchMode('fill')">✏️ Completar</button>
+  <button class="mode-tab" id="tab-order" onclick="switchMode('order')">🔀 Ordenar</button>
+  <button class="mode-tab" id="tab-mc" onclick="switchMode('mc')">☑️ Opción múltiple</button>
+  <button class="mode-tab" id="tab-trans" onclick="switchMode('trans')">🌐 Traducción</button>
+</nav>
+
+<main>
+
+  <!-- FLASHCARDS -->
+  <div class="panel active" id="panel-fc">
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="fc-prog-txt">Tarjeta 1 de 10</span><span id="fc-streak">🔥 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="fc-prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc-card" onclick="flipFC()">
+
+        <!-- FRONT -->
+        <div class="fc-face fc-front">
+          <div class="fc-image-area" id="fc-image-area">
+            <span class="fc-emoji" id="fc-emoji">✨</span>
+          </div>
+          <div class="fc-front-body">
+            <div>
+              <div class="fc-label">Frase en español</div>
+              <div class="fc-phrase" id="fc-phrase">—</div>
+            </div>
+            <div class="fc-front-footer">
+              <div class="fc-badges">
+                <span class="fc-lvl-badge" id="fc-lvl-badge">A1</span>
+                <span class="fc-cat-badge" id="fc-cat-badge">—</span>
+              </div>
+              <span class="fc-tap-hint">toca para girar →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="fc-face fc-back">
+          <div class="fc-back-inner">
+            <div class="fc-back-micro">English translation</div>
+            <div class="fc-translation" id="fc-translation">—</div>
+            <div class="fc-hint-pill" id="fc-hint-pill">—</div>
+            <span class="fc-back-badge" id="fc-back-badge">—</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="fc-controls" id="fc-ctrl-flip">
+      <button class="btn btn-ghost" onclick="navFC(-1)">← Anterior</button>
+      <button class="btn btn-primary" onclick="flipFC()">Ver traducción</button>
+      <button class="btn btn-ghost" onclick="navFC(1)">Siguiente →</button>
+    </div>
+    <div class="fc-controls" id="fc-ctrl-rate" style="display:none; gap:10px; justify-content:center; margin-top:10px;">
+      <button class="btn" style="background:rgba(248,113,113,0.15);border-color:var(--wrong);color:var(--wrong)" onclick="rateFC(false)">✗ No la sabía</button>
+      <button class="btn" style="background:rgba(74,222,128,0.15);border-color:var(--correct);color:var(--correct)" onclick="rateFC(true)">✓ La sabía</button>
+    </div>
+  </div>
+
+  <!-- COMPLETAR -->
+  <div class="panel" id="panel-fill">
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="fill-prog-txt">Ejercicio 1 de 10</span><span id="fill-score">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="fill-prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="fill-card">
+      <div class="card-head">
+        <span class="card-title">Completa la frase</span>
+        <span class="level-tag" id="fill-tag">A1</span>
+      </div>
+      <div class="card-body">
+        <p class="phrase-hint">Pista: <strong id="fill-hint">—</strong></p>
+        <div class="phrase-main" id="fill-sentence"></div>
+        <p class="phrase-translation" id="fill-translation"></p>
+        <div class="feedback" id="fill-fb">
+          <span class="fb-icon" id="fill-fb-icon"></span>
+          <span class="fb-text" id="fill-fb-text"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="fill-check" onclick="checkFill()">Comprobar</button>
+          <button class="btn btn-ghost" id="fill-next" onclick="nextFill()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="fill-result">
+      <div class="result-emoji" id="fill-res-emoji">🎉</div>
+      <div class="result-title" id="fill-res-title">¡Bien hecho!</div>
+      <div class="result-sub">Has completado todos los ejercicios</div>
+      <div class="result-stats">
+        <div class="stat"><div class="stat-n" id="fill-res-c">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="fill-res-t">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="fill-res-p">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="initFill()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- ORDENAR -->
+  <div class="panel" id="panel-order">
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="ord-prog-txt">Ejercicio 1 de 10</span><span id="ord-score">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="ord-prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="ord-card">
+      <div class="card-head">
+        <span class="card-title">Ordena las palabras</span>
+        <span class="level-tag" id="ord-tag">A1</span>
+      </div>
+      <div class="card-body">
+        <p class="phrase-hint" style="margin-bottom:14px">Forma la frase correcta en español:</p>
+        <div class="translation-prompt" id="ord-prompt">—</div>
+        <p class="slots-label">Tu respuesta:</p>
+        <div class="answer-slots" id="ord-slots"></div>
+        <p class="slots-label">Palabras disponibles:</p>
+        <div class="word-bank" id="ord-bank"></div>
+        <div class="feedback" id="ord-fb">
+          <span class="fb-icon" id="ord-fb-icon"></span>
+          <span class="fb-text" id="ord-fb-text"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="ord-check" onclick="checkOrder()">Comprobar</button>
+          <button class="btn btn-ghost" onclick="clearOrder()">Borrar</button>
+          <button class="btn btn-ghost" id="ord-next" onclick="nextOrder()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="ord-result">
+      <div class="result-emoji" id="ord-res-emoji">🎉</div>
+      <div class="result-title" id="ord-res-title">¡Bien hecho!</div>
+      <div class="result-sub">Has ordenado todas las frases</div>
+      <div class="result-stats">
+        <div class="stat"><div class="stat-n" id="ord-res-c">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="ord-res-t">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="ord-res-p">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="initOrder()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- OPCIÓN MÚLTIPLE -->
+  <div class="panel" id="panel-mc">
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="mc-prog-txt">Pregunta 1 de 10</span><span id="mc-score">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="mc-prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="mc-card">
+      <div class="card-head">
+        <span class="card-title">Elige la traducción correcta</span>
+        <span class="level-tag" id="mc-tag">A1</span>
+      </div>
+      <div class="card-body">
+        <div class="phrase-main" id="mc-phrase">—</div>
+        <p class="phrase-hint" style="margin-top:6px" id="mc-context">—</p>
+        <div class="options-grid" id="mc-options"></div>
+        <div class="feedback" id="mc-fb" style="margin-top:14px">
+          <span class="fb-icon" id="mc-fb-icon"></span>
+          <span class="fb-text" id="mc-fb-text"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="mc-next" onclick="nextMC()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="mc-result">
+      <div class="result-emoji" id="mc-res-emoji">🎉</div>
+      <div class="result-title" id="mc-res-title">¡Bien hecho!</div>
+      <div class="result-sub">Has completado todas las preguntas</div>
+      <div class="result-stats">
+        <div class="stat"><div class="stat-n" id="mc-res-c">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="mc-res-t">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="mc-res-p">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="initMC()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- TRADUCCIÓN -->
+  <div class="panel" id="panel-trans">
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="tr-prog-txt">Ejercicio 1 de 10</span><span id="tr-score">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="tr-prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="tr-card">
+      <div class="card-head">
+        <span class="card-title">Traduce al español</span>
+        <span class="level-tag" id="tr-tag">A1</span>
+      </div>
+      <div class="card-body">
+        <p class="phrase-hint" style="margin-bottom:10px">Escribe la frase en español:</p>
+        <div class="translation-prompt" id="tr-prompt">—</div>
+        <textarea class="translation-input" id="tr-input" rows="2" placeholder="Escribe aquí..."></textarea>
+        <div class="feedback" id="tr-fb">
+          <span class="fb-icon" id="tr-fb-icon"></span>
+          <span class="fb-text" id="tr-fb-text"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="tr-check" onclick="checkTrans()">Comprobar</button>
+          <button class="btn btn-ghost" id="tr-next" onclick="nextTrans()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="tr-result">
+      <div class="result-emoji" id="tr-res-emoji">🎉</div>
+      <div class="result-title" id="tr-res-title">¡Bien hecho!</div>
+      <div class="result-sub">Has completado todas las traducciones</div>
+      <div class="result-stats">
+        <div class="stat"><div class="stat-n" id="tr-res-c">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="tr-res-t">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="tr-res-p">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="initTrans()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ------------------------------------------------------
+// DATA - frases por nivel
+// Cada entrada: { es, en, level, category, hint, blank_word }
+// blank_word: la palabra que se oculta en "completar"
+// ------------------------------------------------------
+const phrases = [
+
+  // ------------------------------------------------------
+  // Saludos y despedidas
+  { es: "Buenos días, ¿cómo estás?", emoji: "🌅", en: "Good morning, how are you?", level: "a1", category: "Saludos", hint: "saludo matutino", blank: "días", blank_hint: "Buenos ___" },
+  { es: "Buenas tardes.", emoji: "🌇", en: "Good afternoon.", level: "a1", category: "Saludos", hint: "saludo de tarde", blank: "tardes", blank_hint: "Buenas ___." },
+  { es: "Buenas noches.", emoji: "🌙", en: "Good evening / Good night.", level: "a1", category: "Saludos", hint: "saludo nocturno", blank: "noches", blank_hint: "Buenas ___." },
+  { es: "Hola, ¿qué tal?", emoji: "👋", en: "Hi, how's it going?", level: "a1", category: "Saludos", hint: "saludo informal", blank: "tal", blank_hint: "¿Qué ___?" },
+  { es: "Muy bien, gracias.", emoji: "😊", en: "Very well, thank you.", level: "a1", category: "Saludos", hint: "responder cómo estás", blank: "gracias", blank_hint: "Muy bien, ___." },
+  { es: "Hasta luego.", emoji: "👋", en: "Goodbye / See you later.", level: "a1", category: "Despedidas", hint: "despedirse", blank: "luego", blank_hint: "Hasta ___." },
+  { es: "Hasta mañana.", emoji: "🌙", en: "See you tomorrow.", level: "a1", category: "Despedidas", hint: "despedirse hasta el día siguiente", blank: "mañana", blank_hint: "Hasta ___." },
+  { es: "Nos vemos.", emoji: "✌️", en: "See you.", level: "a1", category: "Despedidas", hint: "despedida informal", blank: "vemos", blank_hint: "Nos ___." },
+  // Presentaciones
+  { es: "Me llamo Ana.", emoji: "🪪", en: "My name is Ana.", level: "a1", category: "Presentaciones", hint: "decir tu nombre", blank: "llamo", blank_hint: "Me ___ Ana." },
+  { es: "Mucho gusto.", emoji: "🤝", en: "Nice to meet you.", level: "a1", category: "Presentaciones", hint: "al conocer a alguien", blank: "gusto", blank_hint: "Mucho ___." },
+  { es: "Encantado / Encantada.", emoji: "🤝", en: "Pleased to meet you.", level: "a1", category: "Presentaciones", hint: "alternativa a mucho gusto", blank: "Encantado", blank_hint: "___ / Encantada." },
+  { es: "Soy de México.", emoji: "🌍", en: "I am from Mexico.", level: "a1", category: "Presentaciones", hint: "decir de dónde eres", blank: "de", blank_hint: "Soy ___ México." },
+  { es: "Tengo veinte años.", emoji: "🎂", en: "I am twenty years old.", level: "a1", category: "Presentaciones", hint: "decir la edad", blank: "veinte", blank_hint: "Tengo ___ años." },
+  { es: "Soy estudiante.", emoji: "📚", en: "I am a student.", level: "a1", category: "Presentaciones", hint: "decir tu profesión", blank: "estudiante", blank_hint: "Soy ___." },
+  { es: "No hablo español muy bien.", emoji: "🗣️", en: "I don't speak Spanish very well.", level: "a1", category: "Presentaciones", hint: "hablar de tu nivel de idioma", blank: "bien", blank_hint: "No hablo español muy ___." },
+  // En clase
+  { es: "No entiendo.", emoji: "🤔", en: "I don't understand.", level: "a1", category: "En clase", hint: "expresar que no comprendes", blank: "entiendo", blank_hint: "No ___." },
+  { es: "¿Puedes repetir, por favor?", emoji: "🔁", en: "Can you repeat, please?", level: "a1", category: "En clase", hint: "pedir que repitan", blank: "repetir", blank_hint: "¿Puedes ___?" },
+  { es: "¿Puedes hablar más despacio, por favor?.", emoji: "🐢", en: "Could you speak more slowly, please?.", level: "a1", category: "En clase", hint: "pedir que hablen más lento", blank: "despacio", blank_hint: "¿Puedes hablar más ___, por favor?." },
+  { es: "¿Cómo se dice esto en español?", emoji: "💬", en: "How do you say this in Spanish?", level: "a1", category: "En clase", hint: "preguntar vocabulario", blank: "dice", blank_hint: "¿Cómo se ___ esto?" },
+  { es: "¿Cómo se escribe?", emoji: "✍️", en: "How do you spell it?", level: "a1", category: "En clase", hint: "pedir que deletreen algo", blank: "escribe", blank_hint: "¿Cómo se ___?" },
+  { es: "No sé.", emoji: "🤷", en: "I don't know.", level: "a1", category: "En clase", hint: "expresar que no sabes algo", blank: "sé", blank_hint: "No ___." },
+  // Restaurante / Compras
+  { es: "Quiero un café, por favor.", emoji: "☕", en: "I would like a coffee, please.", level: "a1", category: "Restaurante", hint: "pedir en un bar", blank: "café", blank_hint: "Quiero un ___." },
+  { es: "La carta, por favor.", emoji: "📋", en: "The menu, please.", level: "a1", category: "Restaurante", hint: "pedir el menú", blank: "carta", blank_hint: "La ___, por favor." },
+  { es: "La cuenta, por favor.", emoji: "🧾", en: "The bill, please.", level: "a1", category: "Restaurante", hint: "pedir la factura", blank: "cuenta", blank_hint: "La ___, por favor." },
+  { es: "¿Cuánto cuesta esto?", emoji: "💰", en: "How much does this cost?", level: "a1", category: "De compras", hint: "preguntar el precio", blank: "cuesta", blank_hint: "¿Cuánto ___ esto?" },
+  // En público
+  { es: "¿Dónde está el baño?", emoji: "🚻", en: "Where is the bathroom?", level: "a1", category: "En público", hint: "buscar los servicios", blank: "baño", blank_hint: "¿Dónde está el ___?" },
+  { es: "Perdona, ¿puedes ayudarme?", emoji: "🙋", en: "Excuse me, can you help me?", level: "a1", category: "En público", hint: "pedir ayuda educadamente", blank: "ayudarme", blank_hint: "¿Puedes ___?" },
+  { es: "Lo siento.", emoji: "🙏", en: "I'm sorry.", level: "a1", category: "En público", hint: "disculparse", blank: "siento", blank_hint: "Lo ___." },
+  { es: "Gracias.", emoji: "🙏", en: "Thank you.", level: "a1", category: "Cortesía", hint: "agradecer", blank: "Gracias", blank_hint: "___." },
+  { es: "De nada.", emoji: "😊", en: "You're welcome.", level: "a1", category: "Cortesía", hint: "responder a gracias", blank: "nada", blank_hint: "De ___." },
+  { es: "Por favor.", emoji: "🙏", en: "Please.", level: "a1", category: "Cortesía", hint: "pedir algo educadamente", blank: "favor", blank_hint: "Por ___." },
+
+
+  // ------------------------------------------------------
+  { es: "Me despierto a las ocho.", emoji: "⏰", en: "I wake up at eight.", level: "a1", category: "Rutinas", hint: "decir a qué hora te despiertas", blank: "despierto", blank_hint: "Me ___ a las ocho." },
+  { es: "Me ducho por la mañana.", emoji: "🚿", en: "I shower in the morning.", level: "a1", category: "Rutinas", hint: "hablar de la higiene diaria", blank: "ducho", blank_hint: "Me ___ por la mañana." },
+  { es: "Desayuno a las ocho y media.", emoji: "🥐", en: "I have breakfast at half past eight.", level: "a1", category: "Rutinas", hint: "decir cuándo desayunas", blank: "Desayuno", blank_hint: "___ a las ocho y media." },
+  { es: "Voy al colegio a pie.", emoji: "🚶", en: "I walk to school.", level: "a1", category: "Rutinas", hint: "decir cómo vas al colegio", blank: "pie", blank_hint: "Voy a ___." },
+  { es: "Como en mi casa.", emoji: "🍽️", en: "I eat at home.", level: "a1", category: "Rutinas", hint: "decir dónde comes", blank: "casa", blank_hint: "Como en mi ___." },
+  { es: "Ceno a las nueve.", emoji: "🌙", en: "I have dinner at nine.", level: "a1", category: "Rutinas", hint: "decir a qué hora cenas", blank: "nueve", blank_hint: "Ceno a las ___." },
+  { es: "Los lunes trabajo por la tarde.", emoji: "📅", en: "On Mondays I work in the afternoon.", level: "a1", category: "Rutinas", hint: "hablar de horarios semanales", blank: "tarde", blank_hint: "Trabajo por la ___." },
+  { es: "Los fines de semana descanso.", emoji: "🛋️", en: "On weekends I rest.", level: "a1", category: "Rutinas", hint: "hablar del tiempo libre semanal", blank: "descanso", blank_hint: "Los fines de semana ___." },
+  { es: "Siempre llego puntual.", emoji: "✅", en: "I always arrive on time.", level: "a1", category: "Rutinas", hint: "hablar de puntualidad", blank: "puntual", blank_hint: "Siempre llego ___." },
+  { es: "A veces llego tarde.", emoji: "⏱️", en: "Sometimes I arrive late.", level: "a1", category: "Rutinas", hint: "hablar de frecuencia", blank: "tarde", blank_hint: "A veces llego ___." },
+
+  // ------------------------------------------------------
+  { es: "Tengo una hermana mayor.", emoji: "👧", en: "I have an older sister.", level: "a1", category: "Familia", hint: "hablar de hermanos", blank: "mayor", blank_hint: "Una hermana ___." },
+  { es: "Mi padre se llama Carlos.", emoji: "👨", en: "My father's name is Carlos.", level: "a1", category: "Familia", hint: "presentar a tu padre", blank: "padre", blank_hint: "Mi ___ se llama Carlos." },
+  { es: "Mi madre trabaja en un hospital.", emoji: "🏥", en: "My mother works in a hospital.", level: "a1", category: "Familia", hint: "hablar del trabajo de tu madre", blank: "hospital", blank_hint: "Trabaja en un ___." },
+  { es: "Tengo dos abuelos.", emoji: "👴", en: "I have two grandfathers.", level: "a1", category: "Familia", hint: "hablar de los abuelos", blank: "abuelos", blank_hint: "Tengo dos ___." },
+  { es: "Mi familia es muy grande.", emoji: "👨‍👩‍👧‍👦", en: "My family is very big.", level: "a1", category: "Familia", hint: "describir el tamaño de tu familia", blank: "grande", blank_hint: "Mi familia es muy ___." },
+  { es: "Vivo con mis padres.", emoji: "🏠", en: "I live with my parents.", level: "a1", category: "Familia", hint: "decir con quién vives", blank: "padres", blank_hint: "Vivo con mis ___." },
+  { es: "Mi mejor amigo se llama Tom.", emoji: "👫", en: "My best friend is called Tom.", level: "a1", category: "Relaciones", hint: "hablar de tu mejor amigo", blank: "amigo", blank_hint: "Mi mejor ___ se llama Tom." },
+  { es: "Tengo un perro y un gato.", emoji: "🐾", en: "I have a dog and a cat.", level: "a1", category: "Familia", hint: "hablar de mascotas", blank: "gato", blank_hint: "Un perro y un ___." },
+  { es: "Mi hermano tiene cinco años.", emoji: "🎈", en: "My brother is five years old.", level: "a1", category: "Familia", hint: "decir la edad de un familiar", blank: "años", blank_hint: "Tiene cinco ___." },
+  { es: "Somos cuatro en casa.", emoji: "🏠", en: "There are four of us at home.", level: "a1", category: "Familia", hint: "decir cuántas personas viven en tu casa", blank: "cuatro", blank_hint: "Somos ___ en casa." },
+
+  // ------------------------------------------------------
+  { es: "Tengo hambre.", emoji: "🍽️", en: "I am hungry.", level: "a1", category: "Comida", hint: "expresar que tienes hambre", blank: "hambre", blank_hint: "Tengo ___." },
+  { es: "Tengo sed.", emoji: "💧", en: "I am thirsty.", level: "a1", category: "Comida", hint: "expresar que tienes sed", blank: "sed", blank_hint: "Tengo ___." },
+  { es: "Me gusta la pasta.", emoji: "🍝", en: "I like pasta.", level: "a1", category: "Comida", hint: "expresar preferencias de comida", blank: "pasta", blank_hint: "Me gusta la ___." },
+  { es: "No como carne.", emoji: "🥗", en: "I don't eat meat.", level: "a1", category: "Comida", hint: "hablar de restricciones alimentarias", blank: "carne", blank_hint: "No como ___." },
+  { es: "Quiero agua, por favor.", emoji: "💧", en: "I would like water, please.", level: "a1", category: "Restaurante", hint: "pedir agua en un restaurante", blank: "agua", blank_hint: "Quiero ___, por favor." },
+  { es: "Para mí, una ensalada.", emoji: "🥗", en: "For me, a salad.", level: "a1", category: "Restaurante", hint: "pedir tu plato", blank: "ensalada", blank_hint: "Para mí, una ___." },
+  { es: "¿Hay mesa para tres?", emoji: "🪑", en: "Is there a table for three?", level: "a1", category: "Restaurante", hint: "preguntar por disponibilidad de mesa", blank: "mesa", blank_hint: "¿Hay ___ para tres?" },
+  { es: "Está muy rico.", emoji: "😋", en: "It's very tasty.", level: "a1", category: "Restaurante", hint: "expresar que la comida está buena", blank: "rico", blank_hint: "Está muy ___." },
+  { es: "El desayuno es mi comida favorita.", emoji: "🌅", en: "Breakfast is my favourite meal.", level: "a1", category: "Comida", hint: "hablar de tu comida favorita del día", blank: "favorita", blank_hint: "Mi comida ___." },
+  { es: "¿Puedo ver la carta?", emoji: "📋", en: "Can I see the menu?", level: "a1", category: "Restaurante", hint: "pedir el menú", blank: "carta", blank_hint: "¿Puedo ver la ___?" },
+
+  // ------------------------------------------------------
+  { es: "¿Dónde está la parada de autobús?", emoji: "🚌", en: "Where is the bus stop?", level: "a1", category: "Transporte", hint: "buscar la parada del autobús", blank: "autobús", blank_hint: "La parada de ___." },
+  { es: "Tomo el metro cada día.", emoji: "🚇", en: "I take the metro every day.", level: "a1", category: "Transporte", hint: "hablar del transporte habitual", blank: "metro", blank_hint: "Tomo el ___ cada día." },
+  { es: "Vivo cerca del parque.", emoji: "🌳", en: "I live near the park.", level: "a1", category: "Ciudad", hint: "describir dónde vives", blank: "parque", blank_hint: "Cerca del ___." },
+  { es: "La farmacia está a la izquierda.", emoji: "💊", en: "The pharmacy is on the left.", level: "a1", category: "Ciudad", hint: "indicar una dirección", blank: "izquierda", blank_hint: "Está a la ___." },
+  { es: "El banco está enfrente.", emoji: "🏦", en: "The bank is opposite.", level: "a1", category: "Ciudad", hint: "indicar una ubicación", blank: "enfrente", blank_hint: "Está ___." },
+  { es: "¿Hay un supermercado por aquí?", emoji: "🛒", en: "Is there a supermarket around here?", level: "a1", category: "Ciudad", hint: "preguntar por servicios cercanos", blank: "supermercado", blank_hint: "¿Hay un ___ por aquí?" },
+  { es: "Gira a la derecha en el semáforo.", emoji: "🚦", en: "Turn right at the traffic lights.", level: "a1", category: "Ciudad", hint: "dar indicaciones con semáforo", blank: "semáforo", blank_hint: "En el ___." },
+  { es: "Está muy lejos.", emoji: "📍", en: "It's very far.", level: "a1", category: "Ciudad", hint: "indicar distancia", blank: "lejos", blank_hint: "Está muy ___." },
+  { es: "Está a cinco minutos a pie.", emoji: "🚶", en: "It's five minutes on foot.", level: "a1", category: "Ciudad", hint: "indicar distancia en tiempo", blank: "pie", blank_hint: "A cinco minutos a ___." },
+  { es: "¿Me puede decir dónde está la oficina postal?", emoji: "📮", en: "Can you tell me where the post office is?", level: "a1", category: "Ciudad", hint: "preguntar la ubicación de un servicio", blank: "oficina postal", blank_hint: "¿Dónde está la ___?" },
+
+  // ------------------------------------------------------
+  { es: "Soy profesor.", emoji: "👨‍🏫", en: "I am a teacher.", level: "a1", category: "Trabajo", hint: "decir tu profesión", blank: "profesor", blank_hint: "Soy ___." },
+  { es: "Trabajo de lunes a viernes.", emoji: "📅", en: "I work from Monday to Friday.", level: "a1", category: "Trabajo", hint: "hablar de los días de trabajo", blank: "viernes", blank_hint: "De lunes a ___." },
+  { es: "Entro al trabajo a las nueve.", emoji: "🕘", en: "I start work at nine.", level: "a1", category: "Trabajo", hint: "decir a qué hora empieza el trabajo", blank: "nueve", blank_hint: "Entro a las ___." },
+  { es: "Salgo del trabajo a las seis.", emoji: "🕕", en: "I finish work at six.", level: "a1", category: "Trabajo", hint: "decir a qué hora termina el trabajo", blank: "seis", blank_hint: "Salgo a las ___." },
+  { es: "Estudio español.", emoji: "📖", en: "I study Spanish.", level: "a1", category: "Estudios", hint: "hablar del idioma que estudias", blank: "español", blank_hint: "Estudio ___." },
+  { es: "Tengo clase por la mañana.", emoji: "🎒", en: "I have class in the morning.", level: "a1", category: "Estudios", hint: "hablar del horario de clase", blank: "mañana", blank_hint: "Tengo clase por la ___." },
+  { es: "Mi colegio está cerca de casa.", emoji: "🏫", en: "My school is near home.", level: "a1", category: "Estudios", hint: "describir la ubicación del colegio", blank: "cerca", blank_hint: "Está ___ de casa." },
+  { es: "Hago la tarea por la tarde.", emoji: "✏️", en: "I do homework in the afternoon.", level: "a1", category: "Estudios", hint: "hablar de cuándo haces la tarea", blank: "tarea", blank_hint: "Hago los ___." },
+  { es: "Me gustan las matemáticas.", emoji: "🔢", en: "I like maths.", level: "a1", category: "Estudios", hint: "expresar preferencia por una asignatura", blank: "matemáticas", blank_hint: "Me gustan las ___." },
+  { es: "El español es difícil pero interesante.", emoji: "🗣️", en: "Spanish is difficult but interesting.", level: "a1", category: "Estudios", hint: "opinar sobre el español", blank: "difícil", blank_hint: "Es ___ pero interesante." },
+  // ------------------------------------------------------
+  // Rutinas y vida diaria
+  { es: "Normalmente me levanto a las siete.", emoji: "⏰", en: "I usually get up at seven.", level: "a2", category: "Rutinas diarias", hint: "hablar de hábitos", blank: "levanto", blank_hint: "Me ___ a las siete." },
+  { es: "Desayuno café con tostadas.", emoji: "🥐", en: "I have coffee and toast for breakfast.", level: "a2", category: "Rutinas diarias", hint: "hablar del desayuno", blank: "tostadas", blank_hint: "Café con ___." },
+  { es: "Voy al trabajo en metro.", emoji: "🚇", en: "I go to work by metro.", level: "a2", category: "Rutinas diarias", hint: "hablar del transporte habitual", blank: "metro", blank_hint: "Voy en ___." },
+  { es: "Me acuesto tarde los fines de semana.", emoji: "🛌", en: "I go to bed late on weekends.", level: "a2", category: "Rutinas diarias", hint: "hablar de cuándo te duermes", blank: "tarde", blank_hint: "Me acuesto ___." },
+  // Trabajo y estudios
+  { es: "¿A qué te dedicas?", emoji: "💼", en: "What do you do for a living?", level: "a2", category: "Trabajo", hint: "preguntar la profesión", blank: "dedicas", blank_hint: "¿A qué te ___?" },
+  { es: "Trabajo en una oficina.", emoji: "🏢", en: "I work in an office.", level: "a2", category: "Trabajo", hint: "hablar del trabajo", blank: "oficina", blank_hint: "Trabajo en una ___." },
+  { es: "Estudio medicina en la universidad.", emoji: "🎓", en: "I study medicine at university.", level: "a2", category: "Estudios", hint: "hablar de los estudios", blank: "medicina", blank_hint: "Estudio ___." },
+  { es: "Tengo una reunión a las diez.", emoji: "📅", en: "I have a meeting at ten.", level: "a2", category: "Trabajo", hint: "hablar de compromisos laborales", blank: "reunión", blank_hint: "Tengo una ___." },
+  // Gustos y preferencias
+  { es: "Me gusta mucho la música.", emoji: "🎵", en: "I really like music.", level: "a2", category: "Gustos", hint: "expresar preferencias", blank: "gusta", blank_hint: "Me ___ mucho la música." },
+  { es: "No me gusta nada el fútbol.", emoji: "⚽", en: "I don't like football at all.", level: "a2", category: "Gustos", hint: "expresar rechazo hacia algo", blank: "nada", blank_hint: "No me gusta ___." },
+  { es: "Prefiero el té que el café.", emoji: "🍵", en: "I prefer tea to coffee.", level: "a2", category: "Gustos", hint: "expresar preferencia entre dos cosas", blank: "Prefiero", blank_hint: "___ el té que el café." },
+  { es: "Mi comida favorita es la paella.", emoji: "🥘", en: "My favourite food is paella.", level: "a2", category: "Gustos", hint: "hablar de comida favorita", blank: "favorita", blank_hint: "Mi comida ___." },
+  // Tiempo libre y planes
+  { es: "Los fines de semana salgo con mis amigos.", emoji: "🎉", en: "On weekends I go out with my friends.", level: "a2", category: "Tiempo libre", hint: "hablar del tiempo libre", blank: "amigos", blank_hint: "Salgo con mis ___." },
+  { es: "¿Tienes planes para el fin de semana?", emoji: "📅", en: "Do you have plans for the weekend?", level: "a2", category: "Planes", hint: "preguntar por planes", blank: "planes", blank_hint: "¿Tienes ___ para el fin de semana?" },
+  { es: "¿Nos reunimos el sábado?", emoji: "📅", en: "Shall we meet on Saturday?", level: "a2", category: "Planes", hint: "proponer quedar con alguien", blank: "sábado", blank_hint: "¿Nos reunimos el ___?" },
+  { es: "Ayer fui al cine.", emoji: "🎬", en: "Yesterday I went to the cinema.", level: "a2", category: "Pasado reciente", hint: "hablar de ayer", blank: "cine", blank_hint: "Fui al ___." },
+  { es: "El fin de semana pasado fui de excursión.", emoji: "🥾", en: "Last weekend I went on a day trip.", level: "a2", category: "Pasado reciente", hint: "hablar del fin de semana pasado", blank: "excursión", blank_hint: "Fui de ___." },
+  // Clima
+  { es: "¿Qué tiempo hace hoy?", emoji: "🌤️", en: "What is the weather like today?", level: "a2", category: "Clima", hint: "preguntar por el clima", blank: "tiempo", blank_hint: "¿Qué ___ hace hoy?" },
+  { es: "Hace mucho frío en invierno.", emoji: "🥶", en: "It's very cold in winter.", level: "a2", category: "Clima", hint: "describir el clima", blank: "frío", blank_hint: "Hace mucho ___." },
+  { es: "Hoy hace muy buen tiempo.", emoji: "??", en: "The weather is very nice today.", level: "a2", category: "Clima", hint: "hablar de buen tiempo", blank: "tiempo", blank_hint: "Hace buen ___." },
+  { es: "Está lloviendo mucho.", emoji: "🌧️", en: "It's raining a lot.", level: "a2", category: "Clima", hint: "describir lluvia", blank: "lloviendo", blank_hint: "Está ___." },
+  // Vivienda y ciudad
+  { es: "Vivo en un piso en el centro.", emoji: "🏠", en: "I live in a flat in the city center.", level: "a2", category: "Vivienda", hint: "describir dónde vives", blank: "centro", blank_hint: "Vivo en el ___." },
+  { es: "Mi piso tiene dos habitaciones.", emoji: "🏠", en: "My flat has two bedrooms.", level: "a2", category: "Vivienda", hint: "describir tu vivienda", blank: "habitaciones", blank_hint: "Tiene dos ___." },
+  { es: "¿Cómo puedo llegar a la estación?", emoji: "🗺️", en: "How can I get to the station?", level: "a2", category: "Direcciones", hint: "pedir cómo llegar a un lugar", blank: "llegar", blank_hint: "¿Cómo puedo ___ a la estación?" },
+  { es: "Tome la segunda calle a la derecha.", emoji: "↗️", en: "Take the second street on the right.", level: "a2", category: "Direcciones", hint: "dar direcciones", blank: "derecha", blank_hint: "A la ___." },
+  { es: "Está al lado del supermercado.", emoji: "📍", en: "It's next to the supermarket.", level: "a2", category: "Direcciones", hint: "indicar la ubicación de algo", blank: "lado", blank_hint: "Al ___ del supermercado." },
+  // Compras y servicios
+  { es: "¿Puedo pagar con tarjeta?", emoji: "💳", en: "Can I pay by card?", level: "a2", category: "De compras", hint: "preguntar la forma de pago", blank: "tarjeta", blank_hint: "Pagar con ___." },
+  { es: "Estoy buscando una camisa azul.", emoji: "👕", en: "I'm looking for a blue shirt.", level: "a2", category: "De compras", hint: "buscar ropa en una tienda", blank: "buscando", blank_hint: "Estoy ___ una camisa." },
+  { es: "¿Tienen una talla más grande?", emoji: "📏", en: "Do you have a bigger size?", level: "a2", category: "De compras", hint: "preguntar por tallas", blank: "grande", blank_hint: "Una talla más ___." },
+  { es: "¿Hay algún restaurante cerca de aquí?", emoji: "🍽️", en: "Is there a restaurant near here?", level: "a2", category: "En la ciudad", hint: "preguntar por lugares cercanos", blank: "cerca", blank_hint: "¿Hay algún restaurante ___ de aquí?" },
+  // Salud
+  { es: "Me duele la cabeza.", emoji: "🤕", en: "I have a headache.", level: "a2", category: "Salud", hint: "decir que te duele algo", blank: "cabeza", blank_hint: "Me duele la ___." },
+  { es: "Necesito ir al médico.", emoji: "🏥", en: "I need to go to the doctor.", level: "a2", category: "Salud", hint: "hablar de necesidades de salud", blank: "médico", blank_hint: "Ir al ___." },
+  // Transportes
+  { es: "¿A qué hora sale el tren?", emoji: "🚆", en: "What time does the train leave?", level: "a2", category: "Transporte", hint: "preguntar horarios de transporte", blank: "tren", blank_hint: "Sale el ___." },
+  { es: "Quiero un boleto de ida y vuelta.", emoji: "🎫", en: "I'd like a return ticket.", level: "a2", category: "Transporte", hint: "comprar boletos", blank: "vuelta", blank_hint: "Ida y ___." },
+
+
+  // ------------------------------------------------------
+  { es: "Normalmente como en el trabajo.", emoji: "🥡", en: "I usually eat at work.", level: "a2", category: "Rutinas diarias", hint: "hablar de dónde comes habitualmente", blank: "trabajo", blank_hint: "Como en el ___." },
+  { es: "Los miércoles voy al gimnasio.", emoji: "🏋️", en: "On Wednesdays I go to the gym.", level: "a2", category: "Rutinas diarias", hint: "hablar de actividades semanales", blank: "gimnasio", blank_hint: "Voy al ___." },
+  { es: "Nunca veo la televisión por la mañana.", emoji: "📺", en: "I never watch TV in the morning.", level: "a2", category: "Rutinas diarias", hint: "usar nunca para hablar de hábitos", blank: "televisión", blank_hint: "Nunca veo la ___." },
+  { es: "A veces hago la compra online.", emoji: "🛒", en: "I sometimes do the shopping online.", level: "a2", category: "Rutinas diarias", hint: "hablar de compras por internet", blank: "compra", blank_hint: "Hago la ___ online." },
+  { es: "Suelo acostarme antes de las once.", emoji: "🛌", en: "I usually go to bed before eleven.", level: "a2", category: "Rutinas diarias", hint: "hablar de hábitos con soler", blank: "acostarme", blank_hint: "Suelo ___." },
+  { es: "Los domingos desayuno tarde.", emoji: "☕", en: "On Sundays I have breakfast late.", level: "a2", category: "Rutinas diarias", hint: "hablar de variaciones de rutina", blank: "tarde", blank_hint: "Desayuno ___." },
+  { es: "Por las tardes salgo a pasear.", emoji: "🌳", en: "In the afternoons I go for a walk.", level: "a2", category: "Rutinas diarias", hint: "hablar de actividades vespertinas", blank: "pasear", blank_hint: "Salgo a ___." },
+  { es: "Antes de dormir leo un poco.", emoji: "📚", en: "Before going to sleep I read a little.", level: "a2", category: "Rutinas diarias", hint: "hablar de la rutina nocturna", blank: "dormir", blank_hint: "Antes de ___." },
+  { es: "Tengo una rutina muy organizada.", emoji: "📋", en: "I have a very organised routine.", level: "a2", category: "Rutinas diarias", hint: "describir tu rutina general", blank: "organizada", blank_hint: "Una rutina muy ___." },
+  { es: "Los fines de semana me levanto más tarde.", emoji: "😴", en: "At weekends I get up later.", level: "a2", category: "Rutinas diarias", hint: "hablar de diferencias entre semana y fin de semana", blank: "tarde", blank_hint: "Me levanto más ___." },
+
+  // ------------------------------------------------------
+  { es: "Mi hermana mayor estudia en la universidad.", emoji: "🎓", en: "My older sister studies at university.", level: "a2", category: "Familia", hint: "hablar de lo que hace un familiar", blank: "universidad", blank_hint: "Estudia en la ___." },
+  { es: "Mis padres llevan veinte años casados.", emoji: "💍", en: "My parents have been married for twenty years.", level: "a2", category: "Familia", hint: "hablar del matrimonio de tus padres", blank: "casados", blank_hint: "Llevan veinte años ___." },
+  { es: "Me llevo bien con mis compañeros de trabajo.", emoji: "👥", en: "I get along well with my work colleagues.", level: "a2", category: "Relaciones", hint: "hablar de la relación con compañeros", blank: "compañeros", blank_hint: "Me llevo bien con mis ___." },
+  { es: "Mi abuelo tiene ochenta años.", emoji: "👴", en: "My grandfather is eighty years old.", level: "a2", category: "Familia", hint: "decir la edad de un abuelo", blank: "ochenta", blank_hint: "Tiene ___ años." },
+  { es: "Tengo muchos amigos en el trabajo.", emoji: "🤝", en: "I have many friends at work.", level: "a2", category: "Relaciones", hint: "hablar de amistades en el trabajo", blank: "amigos", blank_hint: "Tengo muchos ___ en el trabajo." },
+  { es: "Mi familia vive en otra ciudad.", emoji: "🏙️", en: "My family lives in another city.", level: "a2", category: "Familia", hint: "hablar de la distancia con la familia", blank: "ciudad", blank_hint: "En otra ___." },
+  { es: "Los domingos comemos todos juntos.", emoji: "👨‍👩‍👧‍👦", en: "On Sundays we all eat together.", level: "a2", category: "Familia", hint: "hablar de tradiciones familiares", blank: "juntos", blank_hint: "Comemos todos ___." },
+  { es: "Mi pareja y yo vivimos juntos.", emoji: "❤️", en: "My partner and I live together.", level: "a2", category: "Relaciones", hint: "hablar de convivencia en pareja", blank: "juntos", blank_hint: "Vivimos ___." },
+  { es: "Llamo a mis padres todos los días.", emoji: "📞", en: "I call my parents every day.", level: "a2", category: "Familia", hint: "hablar de contacto regular con la familia", blank: "padres", blank_hint: "Llamo a mis ___." },
+  { es: "Mi mejor amiga vive muy lejos.", emoji: "✈️", en: "My best friend lives very far away.", level: "a2", category: "Relaciones", hint: "hablar de la distancia con un amigo", blank: "lejos", blank_hint: "Vive muy ___." },
+
+  // ------------------------------------------------------
+  { es: "Para cenar hago tacos.", emoji: "🍳", en: "For dinner I make tacos.", level: "a2", category: "Comida", hint: "hablar de lo que cocinas", blank: "tacos", blank_hint: "Hago unos ___." },
+  { es: "Los fines de semana como fuera.", emoji: "🍽️", en: "On weekends I eat out.", level: "a2", category: "Restaurante", hint: "hablar de comer en restaurantes", blank: "fuera", blank_hint: "Como ___." },
+  { es: "El menú del día cuesta 75 pesos.", emoji: "💶", en: "The set menu costs 75 pesos.", level: "a2", category: "Restaurante", hint: "hablar del precio del menú", blank: "Cuesta", blank_hint: " ___ 75 pesos." },
+  { es: "No como picante.", emoji: "🌶️", en: "I don't eat spicy food.", level: "a2", category: "Comida", hint: "hablar de restricciones alimentarias", blank: "picante", blank_hint: "No como ___." },
+  { es: "¿Me pones otro poco de agua?", emoji: "💧", en: "Can you give me a little more water?", level: "a2", category: "Restaurante", hint: "pedir más agua en la mesa", blank: "agua", blank_hint: "Otro poco de ___." },
+  { es: "Voy a pedir el plato del día.", emoji: "🍛", en: "I'm going to order the dish of the day.", level: "a2", category: "Restaurante", hint: "pedir el plato especial del día", blank: "día", blank_hint: "El plato del ___." },
+  { es: "Soy alérgico a los frutos secos.", emoji: "🥜", en: "I am allergic to nuts.", level: "a2", category: "Comida", hint: "informar de una alergia alimentaria", blank: "alérgico", blank_hint: "Soy ___ a los frutos secos." },
+  { es: "¿Compartimos la cuenta?", emoji: "🧾", en: "Shall we split the bill?", level: "a2", category: "Restaurante", hint: "proponer dividir la cuenta", blank: "cuenta", blank_hint: "¿Compartimos la ___?" },
+  { es: "De postre quiero un flan.", emoji: "🍮", en: "For dessert I'd like a crème caramel.", level: "a2", category: "Restaurante", hint: "pedir el postre", blank: "postre", blank_hint: "De ___ quiero un flan." },
+  { es: "Cocino en casa casi todos los días.", emoji: "🍳", en: "I cook at home almost every day.", level: "a2", category: "Comida", hint: "hablar del hábito de cocinar", blank: "cocino", blank_hint: "___ en casa casi todos los días." },
+
+  // ------------------------------------------------------
+  { es: "El autobús llega cada diez minutos.", emoji: "🚌", en: "The bus comes every ten minutes.", level: "a2", category: "Transporte", hint: "hablar de la frecuencia del transporte", blank: "minutos", blank_hint: "Cada diez ___." },
+  { es: "Bajo en la próxima parada.", emoji: "🛑", en: "I get off at the next stop.", level: "a2", category: "Transporte", hint: "decir dónde te bajas", blank: "parada", blank_hint: "En la próxima ___." },
+  { es: "Prefiero ir en bicicleta.", emoji: "🚴", en: "I prefer to go by bike.", level: "a2", category: "Transporte", hint: "expresar preferencia de transporte", blank: "bicicleta", blank_hint: "Ir en ___." },
+  { es: "El trayecto dura media hora.", emoji: "⏱️", en: "The journey takes half an hour.", level: "a2", category: "Transporte", hint: "hablar de la duración de un trayecto", blank: "hora", blank_hint: "Dura media ___." },
+  { es: "Hay mucho tráfico a las ocho.", emoji: "🚗", en: "There is a lot of traffic at eight.", level: "a2", category: "Ciudad", hint: "hablar del tráfico en hora punta", blank: "tráfico", blank_hint: "Hay mucho ___." },
+  { es: "La ciudad tiene muy buen transporte público.", emoji: "🚇", en: "The city has very good public transport.", level: "a2", category: "Ciudad", hint: "describir el transporte de una ciudad", blank: "transporte", blank_hint: "Buen ___ público." },
+  { es: "Vivo en las afueras.", emoji: "🏘️", en: "I live in the outskirts.", level: "a2", category: "Ciudad", hint: "describir dónde vives en relación a la ciudad", blank: "afueras", blank_hint: "Vivo en las ___." },
+  { es: "El aeropuerto está a veinte kilómetros.", emoji: "✈️", en: "The airport is twenty kilometres away.", level: "a2", category: "Ciudad", hint: "indicar distancia al aeropuerto", blank: "kilómetros", blank_hint: "A veinte ___." },
+  { es: "¿Cuánto tarda en llegar el tren?", emoji: "🚆", en: "How long does the train take to arrive?", level: "a2", category: "Transporte", hint: "preguntar la duración de un trayecto en tren", blank: "tarda", blank_hint: "¿Cuánto ___ en llegar?" },
+  { es: "Este barrio es muy tranquilo.", emoji: "🌳", en: "This neighbourhood is very quiet.", level: "a2", category: "Ciudad", hint: "describir el ambiente de un barrio", blank: "tranquilo", blank_hint: "Es muy ___." },
+
+  // ------------------------------------------------------
+  { es: "Empecé a trabajar hace dos años.", emoji: "📅", en: "I started working two years ago.", level: "a2", category: "Trabajo", hint: "hablar del inicio del trabajo", blank: "años", blank_hint: "Hace dos ___." },
+  { es: "Mi jefe es muy exigente.", emoji: "👔", en: "My boss is very demanding.", level: "a2", category: "Trabajo", hint: "describir al jefe", blank: "exigente", blank_hint: "Es muy ___." },
+  { es: "Trabajo a tiempo parcial.", emoji: "⏰", en: "I work part-time.", level: "a2", category: "Trabajo", hint: "hablar del tipo de jornada laboral", blank: "parcial", blank_hint: "Trabajo a tiempo ___." },
+  { es: "Mi empresa tiene cien empleados.", emoji: "🏢", en: "My company has a hundred employees.", level: "a2", category: "Trabajo", hint: "describir el tamaño de la empresa", blank: "empleados", blank_hint: "Tiene cien ___." },
+  { es: "Estoy buscando trabajo.", emoji: "🔍", en: "I am looking for a job.", level: "a2", category: "Trabajo", hint: "hablar de la búsqueda de empleo", blank: "trabajo", blank_hint: "Buscando ___." },
+  { es: "Hago un curso de español los martes.", emoji: "📚", en: "I do a Spanish course on Tuesdays.", level: "a2", category: "Estudios", hint: "hablar de un curso que haces", blank: "martes", blank_hint: "Los ___." },
+  { es: "Tengo un examen la semana que viene.", emoji: "📝", en: "I have an exam next week.", level: "a2", category: "Estudios", hint: "hablar de próximos exámenes", blank: "examen", blank_hint: "Tengo un ___." },
+  { es: "El profesor explica muy bien.", emoji: "👨‍🏫", en: "The teacher explains very well.", level: "a2", category: "Estudios", hint: "valorar la enseñanza del profesor", blank: "bien", blank_hint: "Explica muy ___." },
+  { es: "Aprendo español para trabajar.", emoji: "🌍", en: "I am learning Spanish to work.", level: "a2", category: "Estudios", hint: "explicar la razón por la que estudias español", blank: "trabajar", blank_hint: "Para ___." },
+  { es: "Llevo un año estudiando en esta academia.", emoji: "🏫", en: "I have been studying at this school for a year.", level: "a2", category: "Estudios", hint: "hablar de cuánto tiempo llevas estudiando", blank: "año", blank_hint: "Llevo un ___ estudiando." },
+  // ------------------------------------------------------
+  { es: "Me parece que tienes razón.", emoji: "🎯", en: "I think you're right.", level: "b1", category: "Opiniones", hint: "expresar acuerdo", blank: "razón", blank_hint: "Tienes ___." },
+  { es: "Depende del punto de vista.", emoji: "⚖️", en: "It depends on the point of view.", level: "b1", category: "Debate", hint: "matizar una opinión", blank: "depende", blank_hint: "___ del punto de vista." },
+  { es: "No estoy de acuerdo contigo.", emoji: "🙅", en: "I don't agree with you.", level: "b1", category: "Debate", hint: "expresar desacuerdo educado", blank: "acuerdo", blank_hint: "No estoy de ___." },
+  { es: "Llevo tres años estudiando español.", emoji: "📖", en: "I've been studying Spanish for three years.", level: "b1", category: "Experiencia personal", hint: "hablar de duración", blank: "años", blank_hint: "Llevo tres ___ estudiando." },
+  { es: "Si tuviera más tiempo, viajaría más.", emoji: "⏳", en: "If I had more time, I would travel more.", level: "b1", category: "Hipótesis", hint: "condicional hipotético", blank: "tiempo", blank_hint: "Si tuviera más ___." },
+  { es: "Espero que todo salga bien.", emoji: "🤞", en: "I hope everything goes well.", level: "b1", category: "Deseos", hint: "expresar esperanza con subjuntivo", blank: "bien", blank_hint: "Espero que todo salga ___." },
+  { es: "Me alegra que hayas venido.", emoji: "💚", en: "I'm glad you came.", level: "b1", category: "Emociones", hint: "expresar alegría con subjuntivo", blank: "venido", blank_hint: "Me alegra que hayas ___." },
+  { es: "Hay que tener en cuenta que...", emoji: "🧠", en: "It's important to bear in mind that...", level: "b1", category: "Argumentación", hint: "introducir un argumento", blank: "cuenta", blank_hint: "Hay que tener en ___." },
+  { es: "Por un lado... pero por otro lado...", emoji: "⚖️", en: "On one hand... but on the other hand...", level: "b1", category: "Argumentación", hint: "presentar dos perspectivas", blank: "lado", blank_hint: "Por un ___... pero por otro..." },
+  { es: "He oído hablar de ese lugar.", emoji: "👂", en: "I've heard about that place.", level: "b1", category: "Experiencias", hint: "hablar de algo conocido indirectamente", blank: "hablar", blank_hint: "He oído ___ de ese lugar." },
+  { es: "Me cuesta mucho pronunciar la r.", emoji: "🗣️", en: "I find it very hard to pronounce the r.", level: "b1", category: "Aprendizaje", hint: "hablar de dificultades con el idioma", blank: "pronunciar", blank_hint: "Me cuesta mucho ___." },
+  { es: "¿Podrías hablar más despacio?", emoji: "🐢", en: "Could you speak more slowly?", level: "b1", category: "Comunicación", hint: "petición formal y educada", blank: "despacio", blank_hint: "¿Podrías hablar más ___?" },
+  { es: "Lo siento, me he equivocado.", emoji: "🙏", en: "I'm sorry, I made a mistake.", level: "b1", category: "Disculpas", hint: "pedir disculpas", blank: "equivocado", blank_hint: "Me he ___." },
+  { es: "¿Qué te parece si salimos mañana?", emoji: "🎉", en: "What do you think about going out tomorrow?", level: "b1", category: "Propuestas", hint: "hacer una propuesta informal", blank: "parece", blank_hint: "¿Qué te ___ si salimos?" },
+  { es: "Me vendría bien descansar un poco.", emoji: "😴", en: "It would do me good to rest a little.", level: "b1", category: "Necesidades", hint: "expresar lo que te convendría", blank: "descansar", blank_hint: "Me vendría bien ___." },
+
+  // ------------------------------------------------------
+  { es: "Cabe destacar que los resultados son positivos.", emoji: "📌", en: "It's worth noting that the results are positive.", level: "b2", category: "Formal / Escrito", hint: "resaltar información importante", blank: "destacar", blank_hint: "Cabe ___." },
+  { es: "A pesar de todo, siguió adelante.", emoji: "💪", en: "Despite everything, she kept going.", level: "b2", category: "Contraste", hint: "introducir una concesión", blank: "pesar", blank_hint: "A ___ de todo." },
+  { es: "No es que no quiera, es que no puedo.", emoji: "🤷", en: "It's not that I don't want to, it's that I can't.", level: "b2", category: "Aclaración", hint: "aclarar un malentendido con subjuntivo", blank: "quiera", blank_hint: "No es que no ___." },
+  { es: "Habría que considerar otras alternativas.", emoji: "🧐", en: "Other alternatives should be considered.", level: "b2", category: "Sugerencias formales", hint: "sugerir de forma impersonal", blank: "considerar", blank_hint: "Habría que ___." },
+  { es: "Según los expertos, el problema es estructural.", emoji: "📊", en: "According to experts, the problem is structural.", level: "b2", category: "Referencia a fuentes", hint: "citar una fuente", blank: "expertos", blank_hint: "Según los ___." },
+  { es: "Me temo que no es tan sencillo.", emoji: "😬", en: "I'm afraid it's not that simple.", level: "b2", category: "Matices", hint: "introducir una mala noticia con cortesía", blank: "temo", blank_hint: "Me ___ que no es sencillo." },
+  { es: "Por mucho que lo intente, no lo consigo.", emoji: "😤", en: "No matter how hard I try, I can't manage it.", level: "b2", category: "Concesión", hint: "expresar esfuerzo sin resultado", blank: "intente", blank_hint: "Por mucho que lo ___." },
+  { es: "Eso está fuera de toda duda.", emoji: "✅", en: "That is beyond all doubt.", level: "b2", category: "Certeza", hint: "afirmar algo con total seguridad", blank: "duda", blank_hint: "Fuera de toda ___." },
+  { es: "Se ruega guardar silencio.", emoji: "🤫", en: "Silence is requested / Please remain silent.", level: "b2", category: "Formal / Escrito", hint: "lenguaje formal de señales y avisos", blank: "silencio", blank_hint: "Guardar ___." },
+  { es: "A fin de cuentas, todos somos responsables.", emoji: "🏁", en: "After all, we are all responsible.", level: "b2", category: "Conclusión", hint: "cerrar un argumento", blank: "cuentas", blank_hint: "A fin de ___." },
+  { es: "No obstante, existen excepciones a esta regla.", emoji: "🔄", en: "Nevertheless, there are exceptions to this rule.", level: "b2", category: "Contraste formal", hint: "contrastar con registro formal", blank: "obstante", blank_hint: "No ___." },
+  { es: "Dicho esto, pasemos al siguiente punto.", emoji: "➡️", en: "Having said that, let's move on to the next point.", level: "b2", category: "Discurso formal", hint: "transición en un discurso o reunión", blank: "pasemos", blank_hint: "Dicho esto, ___." },
+  { es: "Vale la pena reflexionar sobre esto.", emoji: "💭", en: "It is worth reflecting on this.", level: "b2", category: "Reflexión", hint: "invitar a pensar sobre algo", blank: "reflexionar", blank_hint: "Vale la pena ___." },
+  { es: "En ningún caso debemos ignorarlo.", emoji: "🚫", en: "Under no circumstances should we ignore it.", level: "b2", category: "Énfasis", hint: "enfatizar con inversión negativa", blank: "ignorarlo", blank_hint: "En ningún caso debemos ___." },
+  { es: "Quisiera aclarar un malentendido.", emoji: "💡", en: "I would like to clarify a misunderstanding.", level: "b2", category: "Comunicación formal", hint: "aclarar algo con cortesía formal", blank: "aclarar", blank_hint: "Quisiera ___." },
+];
+
+// ------------------------------------------------------
+// STATE
+// ------------------------------------------------------
+let currentLevel = 'all';
+let currentMode  = 'fc';
+let scCorrect = 0, scTotal = 0;
+
+// FC
+let fcItems = [], fcIdx = 0, fcFlipped = false, fcStreak = 0;
+// Fill
+let fillItems = [], fillIdx = 0, fillCorrect = 0, fillAnswered = false;
+// Order
+let ordItems = [], ordIdx = 0, ordCorrect = 0, ordAnswered = false, ordSelected = [];
+// MC
+let mcItems = [], mcIdx = 0, mcCorrect = 0, mcAnswered = false;
+// Trans
+let trItems = [], trIdx = 0, trCorrect = 0, trAnswered = false;
+
+// ------------------------------------------------------
+// UTILS
+// ------------------------------------------------------
+function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function norm(s){ return s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' '); }
+function getPool(){ return currentLevel==='all' ? phrases : phrases.filter(p=>p.level===currentLevel); }
+function pick(n){ return shuffle(getPool()).slice(0,n); }
+
+function addScore(ok){
+  scTotal++;
+  if(ok) scCorrect++;
+  document.getElementById('sc-correct').textContent = scCorrect;
+  document.getElementById('sc-total').textContent = scTotal;
+  document.getElementById('sc-pct').textContent = Math.round(scCorrect/scTotal*100)+'%';
+}
+
+function levelColor(lvl){
+  return {a1:'var(--a1)',a2:'var(--a2)',b1:'var(--b1)',b2:'var(--b2)'}[lvl]||'var(--text)';
+}
+function tagClass(lvl){ return 'level-tag tag-'+lvl; }
+
+function setProgFill(barId, idx, total){
+  document.getElementById(barId).style.width = Math.round(idx/total*100)+'%';
+}
+
+function showResult(prefix, correct, total){
+  document.getElementById(prefix+'-card').style.display='none';
+  const pct=Math.round(correct/total*100);
+  const modeNames={'fc':'Flashcards','fill':'Completar','order':'Ordenar','mc':'Opción múltiple','trans':'Traducción'};
+  const dur = window._modeStart ? Math.round((Date.now()-window._modeStart)/60000)+' min' : '—';
+  sendSession('FraseMente', modeNames[prefix]||prefix + ' · ' + (currentLevel==='all'?'Todos':currentLevel.toUpperCase()), correct, total, dur, []);
+  document.getElementById(prefix+'-res-emoji').textContent = pct>=80?'🏆':pct>=50?'💪':'📚';
+  document.getElementById(prefix+'-res-title').textContent = pct>=80?'¡Excelente!':pct>=50?'¡Bien hecho!':'Sigue practicando';
+  document.getElementById(prefix+'-res-c').textContent=correct;
+  document.getElementById(prefix+'-res-t').textContent=total;
+  document.getElementById(prefix+'-res-p').textContent=pct+'%';
+  document.getElementById(prefix+'-result').classList.add('show');
+}
+
+// ------------------------------------------------------
+// NAVIGATION
+// ------------------------------------------------------
+function setLevel(lvl, el){
+  currentLevel = lvl;
+  document.querySelectorAll('.level-btn').forEach(b=>b.className='level-btn');
+  const cls = lvl==='all' ? 'level-btn active-a1' : 'level-btn active-'+lvl;
+  el.className = cls;
+  switchMode(currentMode);
+}
+
+function switchMode(mode){ window._modeStart = Date.now();
+  currentMode = mode;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+mode).classList.add('active');
+  document.getElementById('tab-'+mode).classList.add('active');
+  if(mode==='fc')    initFC();
+  if(mode==='fill')  initFill();
+  if(mode==='order') initOrder();
+  if(mode==='mc')    initMC();
+  if(mode==='trans') initTrans();
+}
+
+// ------------------------------------------------------
+// FLASHCARDS
+// ------------------------------------------------------
+function initFC(){
+  fcItems = shuffle(getPool());
+  fcIdx = 0; fcFlipped = false; fcStreak = 0;
+  renderFC();
+}
+function renderFC(){
+  const item = fcItems[fcIdx];
+  const lvlColors = {a1:'var(--a1)',a2:'var(--a2)',b1:'var(--b1)',b2:'var(--b2)'};
+  const lvlBgs    = {a1:'var(--a1d)',a2:'var(--a2d)',b1:'var(--b1d)',b2:'var(--b2d)'};
+
+  // Emoji area
+  document.getElementById('fc-emoji').textContent = item.emoji || '💬';
+  const area = document.getElementById('fc-image-area');
+  area.style.background = lvlBgs[item.level] || 'var(--surface2)';
+
+  // Front text
+  document.getElementById('fc-phrase').textContent = item.es;
+
+  // Level badge
+  const lvlBadge = document.getElementById('fc-lvl-badge');
+  lvlBadge.textContent = item.level.toUpperCase();
+  lvlBadge.style.background = lvlBgs[item.level];
+  lvlBadge.style.color      = lvlColors[item.level];
+
+  // Category badge
+  document.getElementById('fc-cat-badge').textContent = item.category;
+
+  // Back
+  document.getElementById('fc-translation').textContent = item.en;
+  document.getElementById('fc-hint-pill').textContent   = '💡 ' + item.hint;
+  document.getElementById('fc-back-badge').textContent  = item.category + ' · ' + item.level.toUpperCase();
+
+  const fc = document.getElementById('fc-card');
+  fc.classList.remove('flipped'); fcFlipped = false;
+  document.getElementById('fc-ctrl-flip').style.display='flex';
+  document.getElementById('fc-ctrl-rate').style.display='none';
+  document.getElementById('fc-prog-txt').textContent=`Tarjeta ${fcIdx+1} de ${fcItems.length}`;
+  setProgFill('fc-prog-bar', fcIdx, fcItems.length);
+  document.getElementById('fc-streak').textContent='🔥 '+fcStreak;
+}
+function flipFC(){
+  const fc=document.getElementById('fc-card');
+  if(!fcFlipped){
+    fc.classList.add('flipped'); fcFlipped=true;
+    document.getElementById('fc-ctrl-flip').style.display='none';
+    document.getElementById('fc-ctrl-rate').style.display='flex';
+  }
+}
+function rateFC(ok){
+  addScore(ok);
+  if(ok) fcStreak++; else fcStreak=0;
+  navFC(1);
+}
+function navFC(dir){
+  fcIdx=(fcIdx+dir+fcItems.length)%fcItems.length;
+  renderFC();
+}
+
+// ------------------------------------------------------
+// COMPLETAR
+// ------------------------------------------------------
+function initFill(){
+  fillItems = pick(12); fillIdx=0; fillCorrect=0; fillAnswered=false;
+  document.getElementById('fill-card').style.display='';
+  document.getElementById('fill-result').classList.remove('show');
+  renderFill();
+}
+function renderFill(){
+  const item = fillItems[fillIdx];
+  const tag = document.getElementById('fill-tag');
+  tag.className = tagClass(item.level);
+  tag.textContent = item.level.toUpperCase();
+  document.getElementById('fill-hint').textContent = item.hint;
+  // Build sentence with input
+  const sentHTML = item.es.replace(item.blank,
+    `<input class="blank-input" id="fill-input" autocomplete="off" placeholder="..." onkeydown="if(event.key==='Enter')checkFill()">`);
+  document.getElementById('fill-sentence').innerHTML = sentHTML;
+  document.getElementById('fill-translation').textContent = '🇬🇧 ' + item.blank_hint;
+  document.getElementById('fill-fb').className='feedback';
+  fillAnswered=false;
+  document.getElementById('fill-check').style.display='';
+  document.getElementById('fill-next').style.display='none';
+  document.getElementById('fill-prog-txt').textContent=`Ejercicio ${fillIdx+1} de ${fillItems.length}`;
+  setProgFill('fill-prog-bar', fillIdx, fillItems.length);
+  document.getElementById('fill-score').textContent='✓ '+fillCorrect;
+  setTimeout(()=>{ const i=document.getElementById('fill-input'); if(i) i.focus(); },50);
+}
+function checkFill(){
+  if(fillAnswered) return;
+  fillAnswered=true;
+  const item=fillItems[fillIdx];
+  const inp=document.getElementById('fill-input');
+  const ok = norm(inp.value)===norm(item.blank);
+  addScore(ok);
+  inp.disabled=true;
+  inp.classList.add(ok?'correct':'wrong');
+  const fb=document.getElementById('fill-fb');
+  fb.className='feedback '+(ok?'correct':'wrong')+' show';
+  document.getElementById('fill-fb-icon').textContent=ok?'✓':'✗';
+  document.getElementById('fill-fb-text').innerHTML=ok
+    ?'¡Correcto!'
+    :`Incorrecto. <span class="correct-ans">La palabra correcta es: "${item.blank}"</span>`;
+  if(ok) fillCorrect++;
+  document.getElementById('fill-check').style.display='none';
+  document.getElementById('fill-next').style.display='';
+  document.getElementById('fill-score').textContent='✓ '+fillCorrect;
+}
+function nextFill(){
+  fillIdx++;
+  if(fillIdx>=fillItems.length) showResult('fill',fillCorrect,fillItems.length);
+  else renderFill();
+}
+
+// ------------------------------------------------------
+// ORDENAR PALABRAS
+// ------------------------------------------------------
+function initOrder(){
+  ordItems = pick(10); ordIdx=0; ordCorrect=0; ordAnswered=false; ordSelected=[];
+  document.getElementById('ord-card').style.display='';
+  document.getElementById('ord-result').classList.remove('show');
+  renderOrder();
+}
+function renderOrder(){
+  const item=ordItems[ordIdx];
+  const tag=document.getElementById('ord-tag');
+  tag.className=tagClass(item.level);
+  tag.textContent=item.level.toUpperCase();
+  document.getElementById('ord-prompt').textContent='🇬🇧 '+item.en;
+  ordSelected=[];
+  // Build word bank (shuffle the words)
+  const words=item.es.replace(/[¿?¡!.,]/g,'').split(' ').filter(w=>w);
+  const shuffled=shuffle([...words]);
+  const bank=document.getElementById('ord-bank');
+  bank.innerHTML=shuffled.map((w,i)=>
+    `<span class="word-chip" id="wc-${i}" data-word="${w}" data-idx="${i}" onclick="selectWord(this)">${w}</span>`
+  ).join('');
+  document.getElementById('ord-slots').innerHTML='';
+  document.getElementById('ord-fb').className='feedback';
+  ordAnswered=false;
+  document.getElementById('ord-check').style.display='';
+  document.getElementById('ord-next').style.display='none';
+  document.getElementById('ord-prog-txt').textContent=`Ejercicio ${ordIdx+1} de ${ordItems.length}`;
+  setProgFill('ord-prog-bar', ordIdx, ordItems.length);
+  document.getElementById('ord-score').textContent='✓ '+ordCorrect;
+}
+function selectWord(el){
+  if(ordAnswered || el.classList.contains('used')) return;
+  el.classList.add('used');
+  ordSelected.push(el.dataset.word);
+  const slots=document.getElementById('ord-slots');
+  const slot=document.createElement('span');
+  slot.className='answer-slot';
+  slot.textContent=el.dataset.word;
+  slot.dataset.chipIdx=el.dataset.idx;
+  slot.onclick=function(){ removeWord(this, el); };
+  slots.appendChild(slot);
+}
+function removeWord(slotEl, chipEl){
+  if(ordAnswered) return;
+  ordSelected=ordSelected.filter((_,i)=>i!==Array.from(slotEl.parentNode.children).indexOf(slotEl));
+  slotEl.remove();
+  chipEl.classList.remove('used');
+}
+function clearOrder(){
+  if(ordAnswered) return;
+  ordSelected=[];
+  document.getElementById('ord-slots').innerHTML='';
+  document.querySelectorAll('.word-chip').forEach(c=>c.classList.remove('used'));
+}
+function checkOrder(){
+  if(ordAnswered) return;
+  ordAnswered=true;
+  const item=ordItems[ordIdx];
+  const correct=item.es.replace(/[¿?¡!.,]/g,'').split(' ').filter(w=>w);
+  const ok=ordSelected.join(' ')===correct.join(' ');
+  addScore(ok);
+  if(ok) ordCorrect++;
+  const fb=document.getElementById('ord-fb');
+  fb.className='feedback '+(ok?'correct':'wrong')+' show';
+  document.getElementById('ord-fb-icon').textContent=ok?'✓':'✗';
+  document.getElementById('ord-fb-text').innerHTML=ok
+    ?'¡Perfecto! Orden correcto.'
+    :`Incorrecto. <span class="correct-ans">La frase correcta es: "${item.es}"</span>`;
+  document.getElementById('ord-check').style.display='none';
+  document.getElementById('ord-next').style.display='';
+  document.getElementById('ord-score').textContent='✓ '+ordCorrect;
+}
+function nextOrder(){
+  ordIdx++;
+  if(ordIdx>=ordItems.length) showResult('ord',ordCorrect,ordItems.length);
+  else renderOrder();
+}
+
+// ------------------------------------------------------
+// OPCIÓN MÚLTIPLE
+// ------------------------------------------------------
+function initMC(){
+  mcItems=pick(12); mcIdx=0; mcCorrect=0; mcAnswered=false;
+  document.getElementById('mc-card').style.display='';
+  document.getElementById('mc-result').classList.remove('show');
+  renderMC();
+}
+function renderMC(){
+  const item=mcItems[mcIdx];
+  const tag=document.getElementById('mc-tag');
+  tag.className=tagClass(item.level);
+  tag.textContent=item.level.toUpperCase();
+  document.getElementById('mc-phrase').textContent=item.es;
+  document.getElementById('mc-context').textContent=item.category+' — '+item.hint;
+  // Distractors: other English translations from pool
+  const pool=getPool().filter(p=>p.en!==item.en);
+  const distractors=shuffle(pool).slice(0,3).map(p=>p.en);
+  const options=shuffle([item.en,...distractors]);
+  const letters=['A','B','C','D'];
+  document.getElementById('mc-options').innerHTML=options.map((opt,i)=>
+    `<button class="opt-btn" id="mc-opt-${i}" onclick="selectMC(${i},'${opt.replace(/'/g,"\\'")}')">
+      <span class="opt-letter">${letters[i]}</span>${opt}
+    </button>`
+  ).join('');
+  document.getElementById('mc-fb').className='feedback';
+  mcAnswered=false;
+  document.getElementById('mc-next').style.display='none';
+  document.getElementById('mc-prog-txt').textContent=`Pregunta ${mcIdx+1} de ${mcItems.length}`;
+  setProgFill('mc-prog-bar', mcIdx, mcItems.length);
+  document.getElementById('mc-score').textContent='✓ '+mcCorrect;
+}
+function selectMC(idx, chosen){
+  if(mcAnswered) return;
+  mcAnswered=true;
+  const item=mcItems[mcIdx];
+  const ok=chosen===item.en;
+  addScore(ok);
+  if(ok) mcCorrect++;
+  // Mark correct/wrong
+  for(let i=0;i<4;i++){
+    const btn=document.getElementById('mc-opt-'+i);
+    if(!btn) continue;
+    btn.disabled=true;
+    if(btn.textContent.slice(1)===item.en || btn.children[1]?.textContent===item.en){
+      // find correct one
+    }
+  }
+  // Simpler: re-find by content
+  document.querySelectorAll('.opt-btn').forEach(btn=>{
+    btn.disabled=true;
+    const txt=btn.querySelector('.opt-letter').nextSibling?.textContent||btn.textContent.slice(1);
+  });
+  // Mark by index
+  const opts=document.querySelectorAll('.opt-btn');
+  opts.forEach((btn,i)=>{
+    btn.disabled=true;
+    const label=btn.childNodes[1]?.textContent||'';
+    if(label.trim()===item.en) btn.classList.add('correct');
+  });
+  if(!ok) opts[idx].classList.add('wrong');
+
+  const fb=document.getElementById('mc-fb');
+  fb.className='feedback '+(ok?'correct':'wrong')+' show';
+  document.getElementById('mc-fb-icon').textContent=ok?'✓':'✗';
+  document.getElementById('mc-fb-text').innerHTML=ok
+    ?'¡Correcto!'
+    :`Incorrecto. <span class="correct-ans">La traducción correcta es: "${item.en}"</span>`;
+  document.getElementById('mc-next').style.display='';
+  document.getElementById('mc-score').textContent='✓ '+mcCorrect;
+}
+function nextMC(){
+  mcIdx++;
+  if(mcIdx>=mcItems.length) showResult('mc',mcCorrect,mcItems.length);
+  else renderMC();
+}
+
+// ------------------------------------------------------
+// TRADUCCIÓN
+// ------------------------------------------------------
+function initTrans(){
+  trItems=pick(10); trIdx=0; trCorrect=0; trAnswered=false;
+  document.getElementById('tr-card').style.display='';
+  document.getElementById('tr-result').classList.remove('show');
+  renderTrans();
+}
+function renderTrans(){
+  const item=trItems[trIdx];
+  const tag=document.getElementById('tr-tag');
+  tag.className=tagClass(item.level);
+  tag.textContent=item.level.toUpperCase();
+  document.getElementById('tr-prompt').textContent='🇬🇧 '+item.en;
+  const inp=document.getElementById('tr-input');
+  inp.value=''; inp.disabled=false;
+  inp.className='translation-input';
+  document.getElementById('tr-fb').className='feedback';
+  trAnswered=false;
+  document.getElementById('tr-check').style.display='';
+  document.getElementById('tr-next').style.display='none';
+  document.getElementById('tr-prog-txt').textContent=`Ejercicio ${trIdx+1} de ${trItems.length}`;
+  setProgFill('tr-prog-bar', trIdx, trItems.length);
+  document.getElementById('tr-score').textContent='✓ '+trCorrect;
+  setTimeout(()=>inp.focus(),50);
+}
+function checkTrans(){
+  if(trAnswered) return;
+  trAnswered=true;
+  const item=trItems[trIdx];
+  const inp=document.getElementById('tr-input');
+  const ok=norm(inp.value)===norm(item.es);
+  addScore(ok);
+  if(ok) trCorrect++;
+  inp.disabled=true;
+  inp.classList.add(ok?'correct':'wrong');
+  const fb=document.getElementById('tr-fb');
+  fb.className='feedback '+(ok?'correct':'wrong')+' show';
+  document.getElementById('tr-fb-icon').textContent=ok?'✓':'✗';
+  document.getElementById('tr-fb-text').innerHTML=ok
+    ?'¡Perfecto!'
+    :`Incorrecto. <span class="correct-ans">La frase correcta es: "${item.es}"</span>`;
+  document.getElementById('tr-check').style.display='none';
+  document.getElementById('tr-next').style.display='';
+  document.getElementById('tr-score').textContent='✓ '+trCorrect;
+}
+function nextTrans(){
+  trIdx++;
+  if(trIdx>=trItems.length) showResult('tr',trCorrect,trItems.length);
+  else renderTrans();
+}
+
+// ------------------------------------------------------
+initFC();
+</script>
+</body>
+</html>
